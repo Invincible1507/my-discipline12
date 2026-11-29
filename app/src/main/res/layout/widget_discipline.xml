@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/widget_header_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Дисциплина"
+            android:textColor="#f4f4f5"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_stats_line"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="И:0  Д:0  С:0"
+            android:textColor="#a1a1aa"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_tasks_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ЗАДАЧИ"
+        android:textColor="#71717a"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_tasks_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="8dp"
+        android:text="Откройте приложение, чтобы синхронизировать"
+        android:textColor="#e4e4e7"
+        android:textSize="12sp"
+        android:lineSpacingExtra="2dp" />
+
+    <TextView
+        android:id="@+id/widget_habits_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ПРИВЫЧКИ"
+        android:textColor="#71717a"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_habits_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="Нет данных"
+        android:textColor="#fbbf24"
+        android:textSize="12sp"
+        android:lineSpacingExtra="2dp" />
+</LinearLayout>
