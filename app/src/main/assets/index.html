@@ -106,10 +106,6 @@
 
     <!-- Navigation Tabs -->
     <nav class="flex items-center gap-1.5 overflow-x-auto tab-scroll mb-6 p-1.5 surface-card rounded-2xl">
-      <button type="button" data-tab="widgets" class="nav-tab flex-1 min-w-fit flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-        <span>Виджеты</span>
-      </button>
       <button type="button" data-tab="tasks" class="nav-tab flex-1 min-w-fit flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition">
         <i data-lucide="check-square" class="w-4 h-4"></i>
         <span>Задачи</span>
@@ -127,65 +123,6 @@
         <span>Персонаж</span>
       </button>
     </nav>
-
-    <!-- TAB 0: WIDGETS -->
-    <section id="tab-widgets" class="tab-panel space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Tasks Widget -->
-        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check-square" class="w-4 h-4 text-zinc-300"></i>
-                <h2 class="text-sm font-semibold text-zinc-100">Раздел: Задачи</h2>
-              </div>
-              <span id="widget-tasks-badge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">0 / 0</span>
-            </div>
-            <div id="widget-tasks-list" class="space-y-2"></div>
-          </div>
-          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
-            <span class="text-xs text-zinc-500">Быстрая отметка на сегодня</span>
-            <button type="button" data-action="go-tab" data-target="tasks" class="text-xs font-medium text-zinc-200 hover:text-white transition">
-              Все задачи →
-            </button>
-          </div>
-        </div>
-
-        <!-- Habits Widget -->
-        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
-                <h2 class="text-sm font-semibold text-zinc-100">Раздел: Привычки</h2>
-              </div>
-              <span id="widget-habits-badge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25">0 / 0</span>
-            </div>
-            <div id="widget-habits-list" class="space-y-2"></div>
-          </div>
-          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
-            <span class="text-xs text-zinc-500">Ежедневные серии</span>
-            <button type="button" data-action="go-tab" data-target="habits" class="text-xs font-medium text-zinc-200 hover:text-white transition">
-              Все привычки →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Today Schedule Compact Widget -->
-      <div class="surface-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="calendar-days" class="w-4 h-4 text-zinc-300"></i>
-            <h2 id="widget-sched-title" class="text-sm font-semibold text-zinc-100">Сегодня по расписанию</h2>
-          </div>
-          <button type="button" data-action="go-tab" data-target="schedule" class="text-xs font-medium text-zinc-200 hover:text-white transition">
-            Открыть расписание →
-          </button>
-        </div>
-        <div id="widget-sched-list" class="space-y-2"></div>
-      </div>
-    </section>
 
     <!-- TAB 1: TASKS -->
     <section id="tab-tasks" class="tab-panel space-y-5">
@@ -533,7 +470,7 @@
 
       function createDefaultState() {
         return {
-          activeTab: 'widgets',
+          activeTab: 'tasks',
           taskFilter: 'all',
           selectedDiff: 'easy',
           selectedStat: 'discipline',
@@ -579,6 +516,7 @@
           if (!raw) return createDefaultState();
           const parsed = JSON.parse(raw);
           if (!parsed || !parsed.character || !parsed.character.stats) return createDefaultState();
+          if (parsed.activeTab === 'widgets') parsed.activeTab = 'tasks';
           if (!parsed.character.intellectSubstats) {
             parsed.character.intellectSubstats = {
               math_analysis: 0,
@@ -601,12 +539,13 @@
             const today = getTodayISO();
             const activeTasks = state.tasks.filter(t => !t.completed).slice(0, 4).map(t => ({
               title: t.title,
-              diff: (DIFF_CONFIG[t.difficulty] || DIFF_CONFIG.easy).label
+              difficulty: t.difficulty || 'easy'
             }));
             const habits = state.habits.slice(0, 4).map(h => ({
               title: h.title,
               done: h.completedDates.includes(today),
-              streak: calculateStreak(h.completedDates)
+              streak: calculateStreak(h.completedDates),
+              difficulty: h.difficulty || 'easy'
             }));
             window.AndroidWidget.syncData(JSON.stringify({
               name: state.character.name,
@@ -1082,101 +1021,9 @@
         }
       }
 
-      function renderWidgets() {
-        const activeTasks = state.tasks.filter(t => !t.completed);
-        const doneTasks = state.tasks.filter(t => t.completed).length;
-        document.getElementById('widget-tasks-badge').textContent = `${doneTasks} / ${state.tasks.length}`;
-
-        const wTasksEl = document.getElementById('widget-tasks-list');
-        if (state.tasks.length === 0) {
-          wTasksEl.innerHTML = `<div class="text-xs text-zinc-500 py-3">Задач пока нет.</div>`;
-        } else if (activeTasks.length === 0) {
-          wTasksEl.innerHTML = `<div class="text-xs text-emerald-400 py-3">Все задачи выполнены.</div>`;
-        } else {
-          wTasksEl.innerHTML = activeTasks.slice(0, 5).map(task => {
-            const diff = DIFF_CONFIG[task.difficulty] || DIFF_CONFIG.easy;
-            return `
-              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl surface-inner ${diff.borderClass}">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <button type="button" data-action="toggle-task" data-id="${task.id}" class="w-5 h-5 rounded-md border border-zinc-600 hover:border-zinc-300 bg-zinc-950 flex items-center justify-center shrink-0 transition"></button>
-                  <div class="min-w-0">
-                    <div class="text-xs sm:text-sm text-zinc-100 truncate">${escapeHtml(task.title)}</div>
-                    <div class="flex items-center gap-1.5 mt-1">
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Задача</span>
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${diff.badgeClass}">${diff.label}</span>
-                    </div>
-                  </div>
-                </div>
-                <span class="text-[11px] text-zinc-400 shrink-0">+${diff.xp} XP</span>
-              </div>
-            `;
-          }).join('');
-        }
-
-        const today = getTodayISO();
-        const doneHabits = state.habits.filter(h => h.completedDates.includes(today)).length;
-        document.getElementById('widget-habits-badge').textContent = `${doneHabits} / ${state.habits.length}`;
-
-        const wHabitsEl = document.getElementById('widget-habits-list');
-        if (state.habits.length === 0) {
-          wHabitsEl.innerHTML = `<div class="text-xs text-zinc-500 py-3">Привычек пока нет.</div>`;
-        } else {
-          wHabitsEl.innerHTML = state.habits.slice(0, 5).map(habit => {
-            const isDone = habit.completedDates.includes(today);
-            const streak = calculateStreak(habit.completedDates);
-            const diff = DIFF_CONFIG[habit.difficulty] || DIFF_CONFIG.easy;
-            return `
-              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl surface-inner ${diff.borderClass}">
-                <div class="min-w-0">
-                  <div class="text-xs sm:text-sm text-zinc-100 truncate">${escapeHtml(habit.title)}</div>
-                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">Привычка</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${diff.badgeClass}">${diff.label}</span>
-                    <span class="text-[11px] text-amber-400/90">• Серия: ${streak} дн.</span>
-                  </div>
-                </div>
-                <button type="button" data-action="toggle-habit" data-id="${habit.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition ${
-                  isDone
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-zinc-100 hover:bg-white text-zinc-950'
-                }">
-                  ${isDone ? 'Готово ✓' : 'Отметить'}
-                </button>
-              </div>
-            `;
-          }).join('');
-        }
-
-        const todayIdx = getCurrentDayIndex();
-        document.getElementById('widget-sched-title').textContent = `Сегодня по расписанию (${DAYS_FULL[todayIdx]})`;
-        const todayItems = state.schedule
-          .filter(item => Number(item.day) === todayIdx)
-          .sort((a, b) => a.start.localeCompare(b.start));
-
-        const wSchedEl = document.getElementById('widget-sched-list');
-        if (todayItems.length === 0) {
-          wSchedEl.innerHTML = `<div class="text-xs text-zinc-500 py-2">На сегодня ничего не запланировано.</div>`;
-        } else {
-          wSchedEl.innerHTML = todayItems.map(item => `
-            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl surface-inner ${item.doneToday ? 'opacity-60' : ''}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <button type="button" data-action="toggle-sched" data-id="${item.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
-                  item.doneToday ? 'bg-zinc-100 border-zinc-100 text-zinc-950' : 'border-zinc-600 hover:border-zinc-300'
-                }">
-                  ${item.doneToday ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-                </button>
-                <span class="text-xs font-mono text-zinc-400 shrink-0">${escapeHtml(item.start)}–${escapeHtml(item.end)}</span>
-                <span class="text-xs sm:text-sm ${item.doneToday ? 'line-through text-zinc-500' : 'text-zinc-100'} truncate">${escapeHtml(item.title)}</span>
-              </div>
-            </div>
-          `).join('');
-        }
-      }
-
       function renderAll() {
         renderHeader();
         renderTabs();
-        renderWidgets();
         renderTasks();
         renderHabits();
         renderSchedule();
@@ -1377,9 +1224,6 @@
           } else {
             awardPoints(-15, item.stat, -2, `Отмена расписания: ${item.title}`, item.substat);
           }
-          renderAll();
-        } else if (action === 'go-tab') {
-          state.activeTab = target.dataset.target;
           renderAll();
         } else if (action === 'delete-sched') {
           state.schedule = state.schedule.filter(s => s.id !== id);

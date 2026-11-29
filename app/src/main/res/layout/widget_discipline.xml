@@ -43,20 +43,67 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/widget_tasks_body"
+        android:id="@+id/widget_tasks_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:layout_marginBottom="8dp"
-        android:text="Откройте приложение, чтобы синхронизировать"
-        android:textColor="#e4e4e7"
-        android:textSize="12sp"
-        android:lineSpacingExtra="2dp" />
+        android:text="Нажмите, чтобы открыть задачи"
+        android:textColor="#a1a1aa"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/widget_task_row_0"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/widget_task_dot_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textSize="11sp" android:paddingEnd="6dp" />
+        <TextView android:id="@+id/widget_task_text_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#e4e4e7" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_task_row_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/widget_task_dot_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textSize="11sp" android:paddingEnd="6dp" />
+        <TextView android:id="@+id/widget_task_text_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#e4e4e7" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_task_row_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/widget_task_dot_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textSize="11sp" android:paddingEnd="6dp" />
+        <TextView android:id="@+id/widget_task_text_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#e4e4e7" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_task_row_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/widget_task_dot_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textSize="11sp" android:paddingEnd="6dp" />
+        <TextView android:id="@+id/widget_task_text_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#e4e4e7" android:textSize="12sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_habits_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="ПРИВЫЧКИ"
         android:textColor="#71717a"
         android:textSize="10sp"
@@ -68,7 +115,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:text="Нет данных"
-        android:textColor="#fbbf24"
+        android:textColor="#e4e4e7"
         android:textSize="12sp"
         android:lineSpacingExtra="2dp" />
 </LinearLayout>
